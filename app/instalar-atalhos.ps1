@@ -16,7 +16,7 @@ $edge = @(
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $edge) { Write-Host 'Não encontrei o Microsoft Edge neste computador.'; exit 1 }
 
-$argumentos = "--app=`"$url`" --user-data-dir=`"$dados`" --no-first-run --no-default-browser-check --start-fullscreen"
+$argumentos = "--app=`"$url`" --user-data-dir=`"$dados`" --no-first-run --no-default-browser-check --start-maximized"
 $shell = New-Object -ComObject WScript.Shell
 function Criar-Atalho([string]$caminho) {
   $a = $shell.CreateShortcut($caminho)

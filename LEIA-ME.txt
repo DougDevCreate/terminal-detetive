@@ -10,7 +10,8 @@ JOGAR
   Dê dois cliques no ícone "Terminal Detetive" da Área de Trabalho.
   O jogo abre numa janela própria, sem abas e sem barra de endereço,
   com o próprio ícone na barra de tarefas. Funciona sem internet.
-  Abre em tela cheia. Para sair da tela cheia (ou voltar a ela), aperte F11.
+  Abre ocupando a tela toda. A tela cheia (sem barra de título) liga e
+  desliga em Configurações, dentro do jogo, ou com F11. A escolha fica salva.
 
 COMO FUNCIONA POR DENTRO
   A janela usa o motor do Microsoft Edge, que já vem no Windows,

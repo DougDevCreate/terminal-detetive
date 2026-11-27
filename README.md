@@ -28,7 +28,7 @@ Você é o novo recruta da equipe de segurança da Nimbus Data. Um invasor com o
 
 **No navegador:** abra `app/terminal-detetive.html` em qualquer navegador. O progresso fica salvo no próprio navegador.
 
-**Como aplicativo no Windows:** dê dois cliques em `INSTALAR.bat`. Ele cria o ícone "Terminal Detetive" na Área de Trabalho e abre o jogo em tela cheia, numa janela própria do Microsoft Edge (F11 sai da tela cheia). Veja o `LEIA-ME.txt`.
+**Como aplicativo no Windows:** dê dois cliques em `INSTALAR.bat`. Ele cria o ícone "Terminal Detetive" na Área de Trabalho e abre o jogo numa janela própria do Microsoft Edge, ocupando a tela toda. A tela cheia liga e desliga em **Configurações**, dentro do jogo, ou com F11. Veja o `LEIA-ME.txt`.
 
 ## Direitos autorais
 

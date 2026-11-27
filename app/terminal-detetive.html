@@ -150,6 +150,9 @@ kbd{font-family:'JetBrains Mono',monospace;border:1px solid var(--line2);border-
 .toast{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:tin .3s ease-out}
 .toast.x{color:var(--green)}.toast.a{color:var(--amber2)}
 @keyframes tin{from{opacity:0;transform:translateY(-6px)}}
+.cfg-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:8px 0 12px}
+.cfg-row p{margin:2px 0 0;font-size:13px}
+.sw{min-width:118px}
 .btn.tr{border-color:var(--green);color:var(--green)}
 .btn.tr.todo{background:var(--greenbg)}
 .t-streak{margin:16px 0 0;font-size:14px;color:var(--green)}
@@ -194,6 +197,7 @@ textarea{width:100%;min-height:80px;background:var(--term);color:var(--ink);bord
         <button class="btn pri" id="bStart">Começar o primeiro dia</button>
         <button class="btn" id="bCont" hidden>Continuar de onde parei</button>
         <button class="btn tr" id="bTrainT" hidden>Treino diário</button>
+        <button class="btn" id="bCfgT">Configurações</button>
       </div>
       <p class="t-streak" id="tStreak" hidden></p>
 
@@ -216,6 +220,7 @@ textarea{width:100%;min-height:80px;background:var(--term);color:var(--ink);bord
       <button class="btn sm" id="bMap">Mapa</button>
       <button class="btn sm" id="bGlo">Glossário</button>
       <button class="btn sm" id="bAch">Conquistas</button>
+      <button class="btn sm" id="bCfg" title="Configurações (tela cheia)">Configurações</button>
     </div>
   </header>
   <main>
@@ -1778,6 +1783,54 @@ function importSave(){
   setTimeout(()=>ta.focus(),0);
 }
 $('bMap').onclick=showMap;$('bGlo').onclick=showGloss;$('bAch').onclick=showAch;
+
+/* ===== Configurações: tela cheia (fica salva fora do progresso, então "Apagar progresso" não mexe nela) ===== */
+const CFGKEY='terminal-detetive-cfg';
+let CFG=(()=>{try{return Object.assign({full:true},JSON.parse(localStorage.getItem(CFGKEY)||'{}'))}catch(e){return {full:true}}})();
+function cfgSave(){try{localStorage.setItem(CFGKEY,JSON.stringify(CFG))}catch(e){}}
+const isFull=()=>!!document.fullscreenElement;
+let fsQuiet=false,fsTried=false,cfgPaint=null;
+function enterFull(){
+  const el=document.documentElement;
+  if(isFull())return Promise.resolve(true);
+  if(!el.requestFullscreen)return Promise.resolve(false);
+  return el.requestFullscreen({navigationUI:'hide'}).then(()=>{
+    /* com o Esc "travado", ele continua servindo ao jogo (fechar janelas, cancelar no nano); para sair da tela cheia, segure Esc ou aperte F11 */
+    try{if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['Escape']).catch(()=>{})}catch(e){}
+    return true;
+  },()=>false);
+}
+function exitFull(){if(!isFull())return Promise.resolve(true);fsQuiet=true;return document.exitFullscreen().then(()=>true,()=>{fsQuiet=false;return false})}
+/* o navegador só deixa entrar em tela cheia depois de um clique ou tecla: aplica no primeiro gesto */
+function autoFull(){if(fsTried||!CFG.full||isFull())return;fsTried=true;enterFull()}
+document.addEventListener('pointerdown',autoFull,true);
+document.addEventListener('keydown',e=>{
+  if(e.key==='F11'){e.preventDefault();CFG.full=!isFull();cfgSave();(CFG.full?enterFull():exitFull()).then(()=>cfgPaint&&cfgPaint());return}
+  autoFull();
+},true);
+document.addEventListener('fullscreenchange',()=>{
+  if(!isFull()){
+    if(!fsQuiet&&CFG.full){CFG.full=false;cfgSave();toast('Tela cheia desligada. Para ligar de novo: Configurações ou F11.','a')}
+    fsQuiet=false;try{navigator.keyboard&&navigator.keyboard.unlock&&navigator.keyboard.unlock()}catch(e){}
+  }
+  if(cfgPaint)cfgPaint();
+});
+function showCfg(){
+  const sw=h('button',{class:'btn sw'}),msg=h('p',{class:'s-dim',style:'font-size:13px;min-height:1.5em'});
+  cfgPaint=()=>{const on=CFG.full;sw.textContent=on?'Ligada':'Desligada';sw.className='btn sw'+(on?' go':'');sw.setAttribute('aria-pressed',String(on))};
+  sw.onclick=()=>{
+    CFG.full=!CFG.full;cfgSave();cfgPaint();msg.textContent='';
+    (CFG.full?enterFull():exitFull()).then(ok=>{if(CFG.full&&!ok)msg.textContent='Aqui a tela cheia não é permitida (por exemplo, com o jogo aberto dentro da página do Claude). No aplicativo do Windows ela funciona. A opção ficou salva.';cfgPaint()});
+  };
+  cfgPaint();
+  modal({title:'Configurações',body:[
+    h('div',{class:'cfg-row'},[h('div',{},[h('b',{text:'Tela cheia'}),h('p',{class:'s-dim',text:'Esconde a barra da janela e o relógio do Windows: só o jogo na tela. Fica salvo para as próximas vezes. Atalho: F11. Para sair, segure Esc ou aperte F11.'})]),sw]),
+    msg,
+    h('p',{class:'s-dim',style:'font-size:13px',text:'Desligada, o jogo abre numa janela que ocupa a tela toda, com a barra de título e a do Windows visíveis.'})
+  ],onclose:()=>{cfgPaint=null}});
+  const close=$('box').querySelector('.foot .btn');if(close)close.addEventListener('click',()=>{cfgPaint=null});
+}
+$('bCfg').onclick=showCfg;$('bCfgT').onclick=showCfg;
 
 /* ===== terminal ===== */
 const out=$('out');
