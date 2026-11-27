@@ -1,0 +1,12 @@
+# Perfil do Edge do jogo: progresso, cookies e histórico. Nunca publicar.
+dados/
+
+# Versões antigas e atalhos gerados no computador
+*.zip
+*.lnk
+TerminalDetetive/
+
+# Lixo do sistema
+Thumbs.db
+desktop.ini
+.DS_Store

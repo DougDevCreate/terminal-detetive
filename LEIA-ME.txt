@@ -1,0 +1,32 @@
+﻿TERMINAL DETETIVE - aplicativo para Windows
+===========================================
+
+INSTALAR (uma vez só)
+  Dê dois cliques em "INSTALAR.bat".
+  Ele cria o ícone "Terminal Detetive" na Área de Trabalho, no Menu Iniciar
+  e aqui nesta pasta, e já abre o jogo.
+
+JOGAR
+  Dê dois cliques no ícone "Terminal Detetive" da Área de Trabalho.
+  O jogo abre numa janela própria, sem abas e sem barra de endereço,
+  com o próprio ícone na barra de tarefas. Funciona sem internet.
+  Abre em tela cheia. Para sair da tela cheia (ou voltar a ela), aperte F11.
+
+COMO FUNCIONA POR DENTRO
+  A janela usa o motor do Microsoft Edge, que já vem no Windows,
+  num perfil separado só para o jogo (pasta "dados").
+  Seu histórico e suas abas do Edge não se misturam com o jogo.
+
+SEU PROGRESSO
+  Fica salvo na pasta "dados". Não apague essa pasta.
+  Para trazer o progresso da versão do link do Claude:
+    1. No link: Mapa > "Copiar meu código de progresso".
+    2. No aplicativo: Mapa > "Colar um código".
+
+ATUALIZAR
+  Basta trocar o arquivo app\terminal-detetive.html por uma versão nova.
+  O progresso continua.
+
+PASTAS ANTIGAS
+  A pasta "TerminalDetetive" e o arquivo "TerminalDetetive.zip", aqui em
+  ESTUDOS LINUX, são da versão anterior. Pode apagar os dois.
