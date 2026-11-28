@@ -1,8 +1,16 @@
 <!DOCTYPE html>
+<!--
+  Terminal Detetive
+  © 2026 Douglas Soares. Todos os direitos reservados.
+  Proibido copiar, modificar ou distribuir sem autorização por escrito do autor.
+  https://github.com/DougDevCreate/terminal-detetive
+-->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Douglas Soares">
+<meta name="copyright" content="© 2026 Douglas Soares. Todos os direitos reservados.">
 <title>Terminal Detetive</title>
 <link rel="icon" href="data:image/png;base64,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">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
@@ -156,6 +164,8 @@ kbd{font-family:'JetBrains Mono',monospace;border:1px solid var(--line2);border-
 .btn.tr{border-color:var(--green);color:var(--green)}
 .btn.tr.todo{background:var(--greenbg)}
 .t-streak{margin:16px 0 0;font-size:14px;color:var(--green)}
+#title .wm{margin:28px 0 0;font-size:12px;color:var(--mute)}
+.wm-t{margin-left:auto;font-size:11px;color:#6E7681;user-select:none;white-space:nowrap}
 .rounds{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 .rd{height:30px;border-radius:6px;background:var(--panel2);display:grid;place-items:center;font-size:11px;color:#6E7681}
 .rd.cur{outline:2px solid var(--amber);color:var(--amber)}
@@ -200,6 +210,7 @@ textarea{width:100%;min-height:80px;background:var(--term);color:var(--ink);bord
         <button class="btn" id="bCfgT">Configurações</button>
       </div>
       <p class="t-streak" id="tStreak" hidden></p>
+      <p class="wm">© 2026 Douglas Soares · Todos os direitos reservados</p>
 
     </div>
     <div class="demo" aria-hidden="true">
@@ -247,7 +258,7 @@ textarea{width:100%;min-height:80px;background:var(--term);color:var(--ink);bord
     </div>
     <div class="col" id="termCol">
       <div class="term">
-        <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:8px" id="tTitle"></span></div>
+        <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:8px" id="tTitle"></span><span class="wm-t" aria-hidden="true">© Douglas Soares</span></div>
         <div id="out" role="log" aria-live="polite"></div>
         <label class="inl" for="cmd"><span id="prompt"></span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Digite um comando"></label>
         <div id="pager" hidden tabindex="0" aria-label="Leitor de arquivo (less). Espaço avança, b volta, barra busca, q sai.">
