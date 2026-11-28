@@ -1592,13 +1592,32 @@ function genRound(type,w,r){
     for(let i=1;i<=k;i++)n.c['tmp_'+i+'.log']=F('lixo\n');n.c['prova.log']=F('importante\n');
     return {start:dir,ok:()=>{const m=getNode(w.fs,dir);return !!m&&!Object.keys(m.c).some(x=>x.startsWith('tmp_'))&&has(m.c,'prova.log')},opt:1,text:'Nesta pasta, apague todos os arquivos tmp_*.log, mas NÃO o prova.log. (Se apagar a prova, digite pular.)',h:['Um curinga que pegue só os que começam com tmp_.','Digite: rm tmp_*.log']};
   }
-  /* caso rápido: um arquivo-pista escondido no fundo de uma área */
-  const areas=dirs.filter(x=>x!==HOME&&x!=='/srv'&&dirs.some(y=>y.startsWith(x+'/')&&depthOf(y)-depthOf(x)>=2)&&depthOf(x)<=4);
-  const area=pick(areas.length?areas:[HOME]),spots=dirs.filter(y=>y.startsWith(area+'/')&&depthOf(y)-depthOf(area)>=2);
-  const spot=pick(spots.length?spots:dirs.filter(y=>y.startsWith(area+'/'))),clue=pick(CLUES);
+  /* caso rápido: um labirinto de pastas só deste caso, com a pista sorteada longe do primeiro caminho e iscas parecidas */
+  const LAB=['antigos','recentes','copias','pessoal','geral','lote_1','lote_2','lote_3','setor_a','setor_b','caixa_1','caixa_2','julho','agosto','notas','diversos','arquivo_morto','pendentes','revisar','prontos','sigilo','enviados','recebidos','descartes'];
+  const areas=dirs.filter(x=>x!==HOME&&x!=='/srv'&&x!=='/srv/empresa'&&depthOf(x)>=3&&depthOf(x)<=4);
+  const area=pick(areas.length?areas:dirs.filter(x=>x.startsWith(HOME+'/'))),an=getNode(w.fs,area),adv=w.adv||{};
+  const grow=(node,dep,pn)=>{
+    const k=dep<=2?2+Math.floor(r()*2):dep===3?Math.floor(r()*3):0,free=LAB.filter(n=>!has(node.c,n)&&n!==pn);
+    for(let i=0;i<k&&free.length;i++){const nm=free.splice(Math.floor(r()*free.length),1)[0],d=D({});node.c[nm]=d;
+      if(r()<.7)d.c[pick(FILENAMES)]=F('arquivo de trabalho\n');grow(d,dep+1,nm)}
+  };
+  grow(an,1,baseOf(area));
+  const sub=allDirs(w).filter(y=>y.startsWith(area+'/'));
+  /* o primeiro caminho de quem desce sempre na primeira pasta listada: a pista fica fora dele */
+  const firstPath=[];{let cur=area;for(;;){const n=getNode(w.fs,cur),ks=Object.keys(n.c).filter(k=>n.c[k].t==='d'&&k[0]!=='.').sort();if(!ks.length)break;cur=cur+'/'+ks[0];firstPath.push(cur)}}
+  let spots=sub.filter(y=>depthOf(y)-depthOf(area)>=2&&!firstPath.includes(y));
+  if(!spots.length)spots=sub.filter(y=>depthOf(y)-depthOf(area)>=2);if(!spots.length)spots=sub.length?sub:[area];
+  /* pastas mais fundas têm mais chance */
+  const wsum=spots.reduce((a,y)=>a+depthOf(y)-depthOf(area),0);let x=r()*wsum,spot=spots[0];
+  for(const y of spots){x-=depthOf(y)-depthOf(area);if(x<=0){spot=y;break}}
+  const hidden=!!adv.hid&&r()<.35,base=pick(CLUES),clue=hidden?'.'+base:base;
   getNode(w.fs,spot).c[clue]=F('pista\n',{sus:true});
+  /* iscas: arquivos de nome parecido em outras pastas do labirinto */
+  const dot=base.lastIndexOf('.'),iscas=['_antigo','_copia','_vazio'].map(t=>base.slice(0,dot)+t+base.slice(dot));
+  sub.filter(y=>y!==spot).sort(()=>r()-.5).slice(0,2+Math.floor(r()*2)).forEach((y,i)=>{getNode(w.fs,y).c[iscas[i%3]]=F('nada aqui\n')});
   const lv=depthOf(spot)-depthOf(HOME);
-  return {start:HOME,caso:true,spot,clue,text:'Caso rápido: o arquivo '+clue+' foi escondido em alguma pasta dentro de '+disp(area)+'. Entre na pasta onde ele está.',ok:c=>c.cwd===spot,opt:Math.max(2,lv*2),h:['Liste cada pasta com ls e desça com cd. Pastas sem saída: volte com cd ..','A pista está em '+disp(spot)+'. Digite: cd '+disp(spot)]};
+  const tip='Liste cada pasta com ls e desça com cd. Pasta sem saída? Volte com cd .. e tente a vizinha. Cuidado com as iscas: o nome tem que ser exatamente '+clue+'.'+(hidden?' Ele começa com ponto: só aparece com ls -a.':'')+(adv.find?' Atalho de detetive: o find procura pelo nome em todas as pastas de uma vez.':'');
+  return {start:HOME,caso:true,spot,clue,text:'Caso rápido: o arquivo '+clue+(hidden?' (oculto)':'')+' foi escondido em alguma pasta dentro de '+disp(area)+'. Ache e entre na pasta onde ele está.',ok:c=>c.cwd===spot,opt:Math.max(2,lv*2),h:[tip,'A pista está em '+disp(spot)+'. Digite: cd '+disp(spot)]};
 }
 Game.prototype.trainTypes=function(){return Object.keys(TTYPES).filter(k=>this.s.done[TTYPES[k].need]||phaseIdx(TTYPES[k].need)<this.reach())};
 Game.prototype.trainAvailable=function(){return !!this.s.done['0-3']};
@@ -1607,7 +1626,7 @@ Game.prototype.streak=function(){
 };
 Game.prototype.startTrain=function(){
   const tr=this.s.train,r=rng(hashStr(dayStr()+':'+tr.sessions+':'+Date.now()%1000));
-  this.mode='train';this.w=makeTrainWorld(r);
+  this.mode='train';this.w=makeTrainWorld(r);this.w.adv={hid:!!this.s.done['1-2'],find:!!this.s.done['2-5']};
   const types=this.trainTypes().filter(k=>k!=='caso'),today=dayStr();
   const weight=k=>{const sk=tr.skill[k]||{box:1,due:today};return (sk.due<=today?3:1)/sk.box};
   const plan=[];let prev=null;
@@ -1633,7 +1652,8 @@ Game.prototype.trainCheck=function(ctx,ev){
   if(!R.ok(ctx)){
     R.tries=(R.tries||0)+1;
     if(!ctx.ok)R.fails=(R.fails||0)+1;
-    if(R.caso&&ctx.cmd==='ls'&&ctx.listed.includes(R.spot)&&!R.found){
+    const seen=R.caso&&!R.found&&((ctx.cmd==='ls'&&ctx.listed.includes(R.spot)&&(R.clue[0]!=='.'||ctx.args.some(a=>/^-[a-z]*a/.test(a))))||(ctx.cmd==='find'&&(ctx.found||[]).includes(R.spot+'/'+R.clue)));
+    if(seen){
       R.found=true;const rel=R.spot.startsWith(ctx.cwd+'/')?R.spot.slice(ctx.cwd.length+1):disp(R.spot);
       ev.push({type:'mentor',text:'Achou! O '+R.clue+' está em '+disp(R.spot)+'. Mas o desafio pede para ENTRAR na pasta onde ele está, não só ver de longe. Para concluir: cd '+rel});
       return;
@@ -1676,7 +1696,8 @@ Game.prototype.endTrain=function(){
   const sq=this.streak();if(sq>=3)this.ach('seq3',ev);if(sq>=7)this.ach('seq7',ev);
   const weak=Object.keys(tr.skill).filter(k=>this.trainTypes().includes(k)&&(tr.skill[k].box===1||tr.skill[k].ok/tr.skill[k].tries<0.6)).sort((a,b)=>tr.skill[a].box-tr.skill[b].box||tr.skill[a].ok/tr.skill[a].tries-tr.skill[b].ok/tr.skill[b].tries)[0];
   T.R=null;
-  ev.push({type:'trainDone',stars,max,sec,xp,firstToday,streak:sq,res:T.res,weak:weak?TTYPES[weak]:null});
+  const weakT=stars===max?null:weak;
+  ev.push({type:'trainDone',stars,max,sec,xp,firstToday,streak:sq,res:T.res,weak:weakT?TTYPES[weakT]:null});
   return ev;
 };
 Game.prototype.calendar=function(n){const out=[];let d=dayStr();for(let i=0;i<n;i++){out.unshift({d,on:!!this.s.train.days[d]});d=addDays(d,-1)}return out};
