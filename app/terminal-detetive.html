@@ -1518,11 +1518,10 @@ function genRound(type,w,r){
     /* mostra um cd com símbolos; o jogador diz, sem executar, para onde ele leva */
     const st=pick(dirs.filter(x=>depthOf(x)>=4&&x.startsWith(HOME)))||pick(deep);
     const sibs=dirs.filter(y=>y!==st&&parentOf(y)===parentOf(st)),kids=dirs.filter(y=>parentOf(y)===st),homeDirs=dirs.filter(y=>y.startsWith(HOME+'/'));
-    const forms=[['..','..'],['../..','..'],['~','~'],['.','.']];
+    const forms=[['..','..'],['..','..'],['../..','..'],['~','~'],['.','.']];
     if(sibs.length){const sb=pick(sibs);forms.push(['../'+baseOf(sb),'..'])}
     if(kids.length){const k=pick(kids);forms.push([baseOf(k),'rel'])}
-    if(homeDirs.length){const hd=pick(homeDirs);forms.push(['~'+hd.slice(HOME.length),'~'])}
-    const srv=dirs.filter(y=>y.startsWith('/srv/'));if(srv.length)forms.push([pick(srv),'/']);
+    /* sem caminhos completos (/... ou ~/...): neles a resposta seria o próprio enunciado */
     const [path,sym]=pick(forms),tg=norm(st,path);
     /* o passo a passo de cada símbolo, aplicado ao caso: a dica 1 mostra o raciocínio, a dica 2 a resposta */
     const D=disp(st),last=baseOf(st),pD=disp(parentOf(st)),ppLast=baseOf(parentOf(st));
@@ -1537,7 +1536,7 @@ function genRound(type,w,r){
     else step='Começando com /, o caminho parte da raiz e já é o endereço completo: a resposta é o próprio '+path+'.';
     /* a dica 1 dá a regra aplicada, sem a resposta final */
     const rule=step.replace(/ (fica|A resposta é|Responda só|a resposta é|Ele já é o endereço completo: a resposta)[^]*$/,'').replace(/[:,]$/,'')+'.';
-    return {start:st,tg,ans:true,text:'Você está em '+D+'. Sem executar, para onde o comando  cd '+path+'  levaria você? Responda com o caminho completo, começando com ~ ou /. Exemplo do formato: responder ~/pasta/subpasta',ok:c=>c.cmd==='responder'&&c.ans===tg,opt:1,h:[rule.replace(/\.\.$/,'.'),'Resposta: responder '+disp(tg)],why:step};
+    return {start:st,tg,ans:true,text:'Você está em '+D+'. Sem executar, descubra em qual pasta você chegaria com  cd '+path+'  e responda o caminho completo dela (começando com ~ ou /). Exemplo do formato: responder ~/pasta/subpasta',ok:c=>c.cmd==='responder'&&c.ans===tg,opt:1,h:[rule.replace(/\.\.$/,'.'),'Resposta: responder '+disp(tg)],why:step};
   }
   if(type==='conteudo'){
     const dir=pick(dirs.filter(x=>x!==HOME)),name=pick(['recado.txt','memo_interno.txt','aviso.txt','bilhete_rita.txt']),code=pick(['FALCAO','ORVALHO','QUARTZO','ZEBRA','CIPRESTE','NEBLINA','TROVAO','AMBAR']),fp=dir+'/'+name;
