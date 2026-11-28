@@ -1278,15 +1278,16 @@ Game.prototype.input=function(line){
       if(!a){res.lines.push([{s:'Escreva a resposta depois do responder.',c:'s-warn'}]);return res}
       const right=R.check(a);R.cmds++;
       res.lines.push(right?[{s:'Correto!',c:'s-ok'}]:[{s:'Não é '+a+'. ',c:'s-err'},{s:R.why,c:'s-exp'}]);
+      if(!right&&(R.wrong=(R.wrong||0)+1)>=2)res.lines.push([{s:'Travou? Digite dica para ver a resposta pronta, ou pular para trocar de rodada.',c:'s-warn'}]);
       this.trainCheck({cmd:'responder',args:[a],ok:true,right,cwd:this.w.cwd,listed:[],read:[],from:this.w.cwd},ev);return res;
     }
     if(!R||!R.ans){res.lines.push([{s:'Não há nenhuma pergunta para responder agora.',c:'s-warn'}]);return res}
-    if(!a||!/^[~/]/.test(a)){res.lines.push([{s:'Responda com o caminho completo, começando com ~ ou /. Exemplo: responder ~/mesa',c:'s-warn'}]);return res}
+    if(!a||!/^[~/]/.test(a)){res.lines.push([{s:/^caminho/i.test(a)?'A palavra "caminho" é só o lugar onde vai a sua resposta. Troque pelo caminho de verdade, começando com ~ ou /. Exemplo: responder ~/juridico/scripts':'Responda com o caminho completo, começando com ~ ou /. Exemplo: responder ~/mesa',c:'s-warn'}]);return res}
     const ans=norm('/',a.replace(/\/+$/,'')||'/');
     const ctx={cmd:'responder',args:[a],ok:true,ans,cwd:this.w.cwd,listed:[],from:this.w.cwd};
     R.cmds++;
     if(ans===R.tg)res.lines.push([{s:'Correto: '+disp(R.tg)+' ('+R.tg+')',c:'s-ok'}]);
-    else res.lines.push([{s:'Não é '+disp(ans)+'. ',c:'s-err'},{s:R.why,c:'s-exp'}]);
+    else{R.wrong=(R.wrong||0)+1;res.lines.push([{s:'Não é '+disp(ans)+'. ',c:'s-err'},{s:R.why,c:'s-exp'}]);if(R.wrong>=2)res.lines.push([{s:'Travou? Digite dica para ver a resposta pronta, ou pular para trocar de rodada.',c:'s-warn'}])}
     this.trainCheck(ctx,ev);return res;
   }
   if(cmd==='sair'){if(this.mode==='train')ev.push({type:'exitTrain'});else res.lines.push([{s:'sair só funciona no Treino diário. Na história, use o Mapa para trocar de fase.',c:'s-warn'}]);return res}
@@ -1308,6 +1309,10 @@ Game.prototype.input=function(line){
   toks=xt;
   const r=runShell(this.w,toks,{meta,quoted,globbed});
   res.lines=r.lines;if(r.clear)res.clear=true;if(r.pager)res.pager=r.pager;if(r.editor)res.editor=r.editor;
+  {const TR=this.T&&this.T.R,pend=this.mode==='train'?!!(TR&&(TR.check||TR.ans)):!!(this.p&&!this.p.finished&&this.obj()&&this.obj().ans);
+   const tx=l=>(l||[]).map(x=>x.s).join('');
+   if(pend&&!r.ok&&r.lines.length>1&&/: command not found$/.test(tx(r.lines[0]))&&/^↳ O sistema não conhece/.test(tx(r.lines[1])))
+     r.lines[1]=[{s:'↳ Parece a resposta da pergunta! Para responder, escreva a palavra responder antes: responder '+toks.join(' '),c:'s-exp'}];}
   /* comandos que funcionam, mas talvez não do jeito esperado: explica as 3 primeiras vezes */
   this.s.notes=this.s.notes||{};
   (r.notes||[]).forEach(n=>{const k=this.s.notes[n.k]||0;if(k<3){this.s.notes[n.k]=k+1;res.lines.push([{s:'↳ '+n.t,c:'s-note'}])}});
@@ -1519,8 +1524,20 @@ function genRound(type,w,r){
     if(homeDirs.length){const hd=pick(homeDirs);forms.push(['~'+hd.slice(HOME.length),'~'])}
     const srv=dirs.filter(y=>y.startsWith('/srv/'));if(srv.length)forms.push([pick(srv),'/']);
     const [path,sym]=pick(forms),tg=norm(st,path);
-    const why={'..':'.. é a pasta de cima de onde você está. Cada .. sobe uma.','~':'~ é a sua casa, /home/recruta, não importa onde você esteja.','.':'. é a pasta atual: o cd . não sai do lugar.','rel':'Sem / nem ~ no começo, o caminho parte da pasta atual.','/':'Começando com /, o caminho parte da raiz e já é o endereço completo.'}[sym];
-    return {start:st,tg,ans:true,text:'Você está em '+disp(st)+'. Sem executar, diga para onde leva o comando: cd '+path+'  →  responda com: responder caminho  (começando com ~ ou /).',ok:c=>c.cmd==='responder'&&c.ans===tg,opt:1,h:[why,'Resposta: responder '+disp(tg)],why};
+    /* o passo a passo de cada símbolo, aplicado ao caso: a dica 1 mostra o raciocínio, a dica 2 a resposta */
+    const D=disp(st),last=baseOf(st),pD=disp(parentOf(st)),ppLast=baseOf(parentOf(st));
+    let step;
+    if(path==='..')step='cd .. sobe UMA pasta: é só apagar o último nome do caminho onde você está. '+D+' sem o "/'+last+'" do final fica '+pD+'.';
+    else if(path==='../..')step='Cada .. sobe uma pasta, então ../.. sobe DUAS: apague os dois últimos nomes de '+D+' (o "/'+last+'" e o "/'+ppLast+'").';
+    else if(path.startsWith('../'))step=path+' faz duas coisas: o .. sobe uma pasta (apaga o "/'+last+'", chegando em '+pD+') e depois entra em '+path.slice(3)+' (escreva "/'+path.slice(3)+'" no fim).';
+    else if(sym==='~'&&path==='~')step='O ~ sozinho é sempre a sua casa, /home/recruta, não importa onde você esteja. Responda só o til: responder ~';
+    else if(sym==='~')step='Começando com ~, o caminho parte da sua casa e ignora onde você está agora. Ele já é o endereço completo: a resposta é o próprio '+path+'.';
+    else if(sym==='.')step='O ponto sozinho é a pasta onde você já está: o cd . não sai do lugar. A resposta é o caminho de agora, '+D+'.';
+    else if(sym==='rel')step='Sem / nem ~ no começo, o caminho parte de onde você está: escreva '+D+' e acrescente "/'+path+'" no fim.';
+    else step='Começando com /, o caminho parte da raiz e já é o endereço completo: a resposta é o próprio '+path+'.';
+    /* a dica 1 dá a regra aplicada, sem a resposta final */
+    const rule=step.replace(/ (fica|A resposta é|Responda só|a resposta é|Ele já é o endereço completo: a resposta)[^]*$/,'').replace(/[:,]$/,'')+'.';
+    return {start:st,tg,ans:true,text:'Você está em '+D+'. Sem executar, para onde o comando  cd '+path+'  levaria você? Responda com o caminho completo, começando com ~ ou /. Exemplo do formato: responder ~/pasta/subpasta',ok:c=>c.cmd==='responder'&&c.ans===tg,opt:1,h:[rule.replace(/\.\.$/,'.'),'Resposta: responder '+disp(tg)],why:step};
   }
   if(type==='conteudo'){
     const dir=pick(dirs.filter(x=>x!==HOME)),name=pick(['recado.txt','memo_interno.txt','aviso.txt','bilhete_rita.txt']),code=pick(['FALCAO','ORVALHO','QUARTZO','ZEBRA','CIPRESTE','NEBLINA','TROVAO','AMBAR']),fp=dir+'/'+name;
