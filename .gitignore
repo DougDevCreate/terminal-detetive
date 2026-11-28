@@ -6,6 +6,10 @@ dados/
 *.lnk
 TerminalDetetive/
 
+# Cópias feitas pelo ATUALIZAR.bat
+app/terminal-detetive.anterior.html
+app/terminal-detetive.novo.html
+
 # Lixo do sistema
 Thumbs.db
 desktop.ini

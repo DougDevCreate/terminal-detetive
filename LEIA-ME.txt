@@ -25,8 +25,11 @@ SEU PROGRESSO
     2. No aplicativo: Mapa > "Colar um código".
 
 ATUALIZAR
-  Basta trocar o arquivo app\terminal-detetive.html por uma versão nova.
-  O progresso continua.
+  Dê dois cliques em "ATUALIZAR.bat" (precisa de internet).
+  Ele baixa a versão mais nova do jogo no GitHub e troca só o arquivo
+  app\terminal-detetive.html. O progresso continua salvo.
+  A versão anterior fica guardada em app\terminal-detetive.anterior.html.
+  Se o jogo estiver aberto, feche e abra de novo depois de atualizar.
 
 PASTAS ANTIGAS
   A pasta "TerminalDetetive" e o arquivo "TerminalDetetive.zip", aqui em
