@@ -20,7 +20,7 @@
    PICTURE: o próprio terminal, grande, no centro; ele é o jogo
    COLOUR and TYPE: noite de plantão (fixa nos dois temas): grafite, âmbar do caso, verde de sucesso; Inter + JetBrains Mono
    LAYOUT: três colunas (dossiê, terminal, mapa) que empilham no celular */
-:root{color-scheme:dark;--bg:#0E1116;--panel:#161B22;--panel2:#1F2630;--line:#262C36;--line2:#3A4250;--ink:#E6EDF3;--soft:#C2CBD6;--mute:#9BA6B4;--amber:#F0B429;--amber2:#FFD166;--amberbg:#2A2410;--green:#3FB950;--greenbg:#12261A;--blue:#79C0FF;--red:#FF7B72;--term:#07090C}
+:root{color-scheme:dark;--bg:#0E1116;--panel:#161B22;--panel2:#1F2630;--line:#262C36;--line2:#3A4250;--ink:#E6EDF3;--soft:#C2CBD6;--mute:#9BA6B4;--amber:#F0B429;--amber2:#FFD166;--amberbg:#2A2410;--green:#3FB950;--greenbg:#12261A;--blue:#79C0FF;--red:#FF7B72;--term:#07090C;--dim:#6E7681;--hid:#8B949E}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -76,7 +76,7 @@ main{flex-grow:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,
 .objs li.ok{color:var(--mute)}
 .objs li.ok span{text-decoration:line-through}
 .objs li.ok .ck{background:var(--green);border-color:var(--green);color:#0E1116}
-.objs li.next{color:#6E7681}
+.objs li.next{color:var(--dim)}
 .guide{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--amberbg);font-size:14px;color:var(--amber2)}
 .guide code{color:#fff;font-weight:700;font-size:15px}
 .hint{font-size:13px;color:var(--soft);margin:0 0 8px}
@@ -91,7 +91,7 @@ main{flex-grow:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,
 #out{flex-grow:1;overflow-y:auto;padding:14px 18px 4px;font:14.5px/1.65 'JetBrains Mono',monospace;color:var(--soft);cursor:text}
 #out .l{white-space:pre-wrap;word-break:break-word}
 .p-u{color:var(--green)}.p-d{color:var(--blue)}
-.s-dir{color:var(--blue);font-weight:700}.s-hid{color:#8B949E}.s-sus{color:var(--red);font-weight:700}
+.s-dir{color:var(--blue);font-weight:700}.s-hid{color:var(--hid)}.s-sus{color:var(--red);font-weight:700}
 .s-err{color:var(--red)}.s-note{color:#A5D0FF}.s-exp{color:var(--amber2)}.s-dim{color:var(--mute)}.s-ok{color:var(--green)}.s-warn{color:var(--amber)}
 .s-ri{color:var(--amber);font-weight:700}.s-mentor{color:#F5E3B3}
 .s-h{color:var(--ink);font-weight:700}
@@ -120,11 +120,11 @@ kbd{font-family:'JetBrains Mono',monospace;border:1px solid var(--line2);border-
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:12px 'JetBrains Mono',monospace;background:var(--panel2);border-radius:6px;padding:5px 8px}
 .chip.new{background:var(--amberbg);color:var(--amber)}
-.chip.lock{background:transparent;border:1px dashed var(--line2);color:#6E7681;padding:4px 7px}
+.chip.lock{background:transparent;border:1px dashed var(--line2);color:var(--dim);padding:4px 7px}
 .achs{display:grid;gap:6px;font-size:13px}
-.ach{display:flex;gap:8px;align-items:center;color:#6E7681}
+.ach{display:flex;gap:8px;align-items:center;color:var(--dim)}
 .ach.on{color:var(--ink)}
-.star{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--panel2);color:#6E7681}
+.star{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--panel2);color:var(--dim)}
 .ach.on .star{background:var(--amber);color:#0E1116}
 
 /* modais e avisos */
@@ -150,7 +150,7 @@ kbd{font-family:'JetBrains Mono',monospace;border:1px solid var(--line2);border-
 .acts{display:grid;gap:18px;margin-top:10px}
 .act h3{margin:0 0 8px;font-size:14px;color:var(--mute)}
 .chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
-.ch{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:#6E7681}
+.ch{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--dim)}
 .ch b{display:block;font-size:14px}
 .ch.on{border-color:var(--amber);color:var(--soft)}.ch.on b{color:var(--ink)}
 .ch.done{border-color:var(--green)}
@@ -165,15 +165,27 @@ kbd{font-family:'JetBrains Mono',monospace;border:1px solid var(--line2);border-
 .btn.tr.todo{background:var(--greenbg)}
 .t-streak{margin:16px 0 0;font-size:14px;color:var(--green)}
 #title .wm{margin:28px 0 0;font-size:12px;color:var(--mute)}
-.wm-t{margin-left:auto;font-size:11px;color:#6E7681;user-select:none;white-space:nowrap}
+.wm-t{margin-left:auto;font-size:11px;color:var(--dim);user-select:none;white-space:nowrap}
 .rounds{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-.rd{height:30px;border-radius:6px;background:var(--panel2);display:grid;place-items:center;font-size:11px;color:#6E7681}
+.rd{height:30px;border-radius:6px;background:var(--panel2);display:grid;place-items:center;font-size:11px;color:var(--dim)}
 .rd.cur{outline:2px solid var(--amber);color:var(--amber)}
 .rd.s3{background:var(--greenbg);color:var(--green)}.rd.s2{background:#1E2A1A;color:#9BD37F}.rd.s1{background:var(--amberbg);color:var(--amber)}.rd.s0{background:#2A1515;color:var(--red)}
 .cal{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;margin:8px 0 4px}
 .cal i{aspect-ratio:1;border-radius:4px;background:var(--panel2)}
 .cal i.on{background:var(--green)}.cal i.today{outline:2px solid var(--amber)}
 textarea{width:100%;min-height:80px;background:var(--term);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:10px;font:13px 'JetBrains Mono',monospace;resize:vertical}
+/* salvar, ajuda e acessibilidade */
+.saved{font-size:12px;color:var(--mute);white-space:nowrap}
+.saved.err{color:var(--red);font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.help h3{margin:18px 0 8px;font-size:15px;color:var(--amber)}
+.help ul{margin:0;padding-left:20px;color:var(--soft);font-size:14px;display:grid;gap:4px}
+.keys2{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:14px;color:var(--soft);align-items:baseline}
+.keys2 kbd{justify-self:start;font-size:12px}
+#game{height:calc(100dvh / var(--z,1))}
+.box{max-height:calc(100dvh / var(--z,1) - 32px)}
+:root[data-contrast=on]{--ink:#FFFFFF;--soft:#E6EDF3;--mute:#C9D1D9;--dim:#B1BAC4;--hid:#C9D1D9;--line:#4A5363;--line2:#8B949E}
+:root[data-calm=on] *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 @media (max-width:1100px){main{grid-template-columns:270px minmax(0,1fr)}#side{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
@@ -208,6 +220,8 @@ textarea{width:100%;min-height:80px;background:var(--term);color:var(--ink);bord
         <button class="btn" id="bCont" hidden>Continuar de onde parei</button>
         <button class="btn tr" id="bTrainT" hidden>Treino diário</button>
         <button class="btn" id="bCfgT">Configurações</button>
+        <button class="btn" id="bHelpT">Ajuda</button>
+        <button class="btn" id="bQuit">Fechar o jogo</button>
       </div>
       <p class="t-streak" id="tStreak" hidden></p>
       <p class="wm">© 2026 Douglas Soares · Todos os direitos reservados</p>
@@ -225,13 +239,16 @@ textarea{width:100%;min-height:80px;background:var(--term);color:var(--ink);bord
     <div class="brand">&gt;_ Terminal Detetive</div>
     <div class="h-where" id="hWhere"></div>
     <div class="h-sp"></div>
-    <div class="xp"><span id="hLvl"></span><div class="xpbar"><i id="hBar"></i></div><b id="hXp"></b></div>
+    <div class="xp"><span id="hLvl"></span><div class="xpbar" id="hXpBar" role="progressbar" aria-label="XP até o próximo nível" aria-valuemin="0" aria-valuemax="250"><i id="hBar"></i></div><b id="hXp"></b><span class="saved" id="hSaved" title="O jogo salva sozinho a cada comando"></span></div>
     <div class="h-btns">
       <button class="btn sm tr" id="bTrain" hidden>Treino diário</button>
       <button class="btn sm" id="bMap">Mapa</button>
       <button class="btn sm" id="bGlo">Glossário</button>
       <button class="btn sm" id="bAch">Conquistas</button>
-      <button class="btn sm" id="bCfg" title="Configurações (tela cheia)">Configurações</button>
+      <button class="btn sm" id="bHelp" title="Como jogar, teclas e botões">Ajuda</button>
+      <button class="btn sm" id="bCfg" title="Tela cheia, tamanho do texto, contraste e animações">Configurações</button>
+      <button class="btn sm" id="bSave" title="Salvar o progresso agora (o jogo também salva sozinho)">Salvar</button>
+      <button class="btn sm" id="bMenu" title="Salvar e voltar ao menu inicial">Sair</button>
     </div>
   </header>
   <main>
@@ -284,7 +301,7 @@ textarea{width:100%;min-height:80px;background:var(--term);color:var(--ink);bord
 </section>
 
 <div id="modal" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
-<div id="toasts"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
 
 <script id="engine">
 /* ===== Motor do jogo: sem DOM, testável ===== */
@@ -1713,6 +1730,19 @@ Game.prototype.endTrain=function(){
 };
 Game.prototype.calendar=function(n){const out=[];let d=dayStr();for(let i=0;i<n;i++){out.unshift({d,on:!!this.s.train.days[d]});d=addDays(d,-1)}return out};
 
+/* salvar o meio da fase: o mundo (pastas e arquivos), o objetivo atual e as dicas já vistas */
+Game.prototype.snap=function(){
+  const p=this.p;if(this.mode!=='story'||!p||p.finished)return null;
+  return {v:1,id:p.d.id,oi:p.oi,hl:p.hl,cost:p.cost,hintsUsed:p.hintsUsed,bonus:p.bonus,failNoted:!!p.failNoted,hist:p.hist.slice(-150),w:this.w};
+};
+Game.prototype.resume=function(sn){
+  if(!sn||sn.v!==1||!sn.w||!sn.w.fs)return false;
+  const i=phaseIdx(sn.id),d=PHASES[i];
+  if(i<0||i>this.reach()||typeof sn.oi!=='number'||sn.oi>=d.objs.length)return false;
+  this.mode='story';this.s.cur=sn.id;this.w=sn.w;
+  this.p={d,oi:sn.oi,hl:sn.hl||0,cost:sn.cost||0,hintsUsed:sn.hintsUsed||0,cmds:0,stall:0,t0:Date.now(),hist:sn.hist||[],bonus:!!sn.bonus,failNoted:!!sn.failNoted,finished:false,w:this.w};
+  return true;
+};
 return {CH_END,MAN,TTYPES,dayStr,Game,PHASES,CHAPTERS,CONCEPTS,CARDS,ACH,GLOSS,UNLOCK,LATER,HOME,prompt,disp,phaseIdx,freshSave,tokenize,norm};
 })();
 if(typeof module!=='undefined')module.exports=TD;
@@ -1723,7 +1753,21 @@ if(typeof module!=='undefined')module.exports=TD;
 const $=id=>document.getElementById(id);
 const KEY='terminal-detetive-v1';
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(G.s))}catch(e){}}
+const MIDKEY='terminal-detetive-fase';
+let saveWarned=false;
+function persist(){
+  let ok=true;
+  try{localStorage.setItem(KEY,JSON.stringify(G.s))}catch(e){ok=false}
+  /* o meio da fase fica numa chave separada (não entra no código de progresso) */
+  try{const sn=G.snap();if(sn)localStorage.setItem(MIDKEY,JSON.stringify(sn));else if(G.mode!=='train')localStorage.removeItem(MIDKEY)}catch(e){}
+  const el=document.getElementById('hSaved');
+  if(el){
+    if(ok){const t=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});el.textContent='✓ salvo';el.className='saved';el.title='Salvo às '+t+'. O jogo salva sozinho a cada comando.'}
+    else{el.textContent='⚠ não salvou';el.className='saved err';el.title='O navegador não deixou salvar.';if(!saveWarned){saveWarned=true;setTimeout(()=>toast('Atenção: o navegador não deixou salvar o progresso.','a'),0)}}
+  }
+  return ok;
+}
+function loadMid(){try{const s=localStorage.getItem(MIDKEY);return s?JSON.parse(s):null}catch(e){return null}}
 function h(tag,attrs,kids){
   const el=document.createElement(tag);
   if(attrs)for(const k in attrs){if(k==='class')el.className=attrs[k];else if(k==='text')el.textContent=attrs[k];else if(k.startsWith('on'))el.addEventListener(k.slice(2),attrs[k]);else el.setAttribute(k,attrs[k])}
@@ -1734,18 +1778,19 @@ let G=new TD.Game(load()||undefined);
 const hist=[];let hi=0;
 
 /* tela de título: terminal de demonstração */
-(function demo(){
+let demoTok=0;
+function startDemo(){
   const lines=['$ pwd','/home/recruta','$ ls','documentos  mesa  projetos  bem_vindo.txt','$ cd mesa/gaveta','$ ls','clipes.txt  cracha.txt','','Rita: Bom trabalho, recruta.','Rita: Espera... quem criou corvo.txt?'];
-  const el=$('demo'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el=$('demo'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches||CFG.calm,tok=++demoTok;
   if(reduce){el.textContent=lines.join('\n');return}
   let i=0,j=0,txt='';
-  const tick=()=>{if(!document.body.contains(el)||$('title').hidden)return;
+  const tick=()=>{if(tok!==demoTok||$('title').hidden)return;
     const l=lines[i];if(l===undefined){setTimeout(()=>{i=0;j=0;txt='';tick()},4000);return}
     if(l.startsWith('$')&&j<l.length){j++;el.textContent=txt+l.slice(0,j)+'▌';setTimeout(tick,70);return}
     txt+=l+'\n';i++;j=0;el.textContent=txt+'▌';setTimeout(tick,l.startsWith('$')?380:650)};
   tick();
-})();
-if(load())$('bCont').hidden=false;
+}
+if(load()||loadMid())$('bCont').hidden=false;
 function titleTrain(){
   const ok=G.trainAvailable();$('bTrainT').hidden=!ok;
   const sq=G.streak();$('tStreak').hidden=!ok;
@@ -1759,12 +1804,31 @@ $('bCont').onclick=enter;
 
 function enter(){
   $('title').hidden=true;$('game').hidden=false;
-  if(!G.s.intro){showConcepts(0)}else beginPhase();
+  if(!G.s.intro){showConcepts(0);return}
+  /* voltando do menu: a fase continua na memória, com a tela do terminal como estava */
+  if(G.mode==='story'&&G.p&&!G.p.finished&&out.childNodes.length){renderPrompt();renderPanels();setTimeout(()=>$('cmd').focus(),0);return}
+  if(resumeMid())return;
+  beginPhase();
+}
+/* abre a fase exatamente onde o jogador parou (pastas, arquivos, objetivo e dicas) */
+function resumeMid(){
+  const sn=loadMid();if(!sn||!G.resume(sn))return false;
+  if(PG){$('pager').hidden=true;PG=null}
+  if(ED){$('editor').hidden=true;ED=null}
+  pending=null;out.replaceChildren();$('hintBtn').classList.remove('pulse');
+  const d=G.p.d,o=G.obj();
+  hintLog=[];for(let k=0;k<G.p.hl&&o&&o.h[k];k++)hintLog.push({level:k+1,text:o.h[k]});
+  addLine([{s:'── Capítulo '+d.ch+' · Fase '+d.id.split('-')[1]+': '+d.t+' (continuando de onde você parou) ──',c:'s-dim'}]);
+  brief(d.brief);
+  if(o)mentor('Bem-vindo de volta! Objetivo atual: '+o.t+'.'+(o.say?' '+o.say:''));
+  renderPrompt();renderPanels();persist();setTimeout(()=>$('cmd').focus(),0);
+  return true;
 }
 
 /* ===== modais ===== */
-let modalClose=null;
+let modalClose=null,lastFocus=null;
 function modal(o){
+  if($('modal').hidden)lastFocus=document.activeElement;
   const box=$('box');box.replaceChildren();
   if(o.kicker)box.appendChild(h('div',{class:'k',text:o.kicker}));
   if(o.title)box.appendChild(h('h2',{text:o.title,id:'mt'}));
@@ -1777,9 +1841,19 @@ function modal(o){
   $('modal').hidden=false;modalClose=o.onclose||null;
   const btns=foot.querySelectorAll('button');if(btns.length)btns[btns.length-1].focus();
 }
-function closeModal(){$('modal').hidden=true;setTimeout(()=>{if($('modal').hidden)$('cmd').focus()},0)}
+function closeModal(){$('modal').hidden=true;setTimeout(()=>{if(!$('modal').hidden)return;if(!$('game').hidden)$('cmd').focus();else if(lastFocus&&document.body.contains(lastFocus)&&lastFocus.offsetParent)lastFocus.focus();else $('bStart').focus()},0)}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&modalClose){closeModal();modalClose()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden&&modalClose){closeModal();modalClose()}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('modal').hidden&&modalClose){closeModal();modalClose();return}
+  /* Tab circula só dentro da janela aberta */
+  if(e.key==='Tab'&&!$('modal').hidden){
+    const f=[...$('box').querySelectorAll('button,textarea,input,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent);
+    if(!f.length)return;const a=f[0],z=f[f.length-1];
+    if(!$('box').contains(document.activeElement)){e.preventDefault();a.focus()}
+    else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  }
+});
 
 function showConcepts(i){
   const c=TD.CONCEPTS[i],n=TD.CONCEPTS.length;
@@ -1832,9 +1906,75 @@ function importSave(){
 }
 $('bMap').onclick=showMap;$('bGlo').onclick=showGloss;$('bAch').onclick=showAch;
 
+/* ===== Salvar, Sair, Fechar e Ajuda ===== */
+$('bSave').onclick=()=>{
+  const ok=persist();
+  if(ok)toast(G.mode==='train'?'Progresso salvo. (O treino em andamento não é salvo no meio.)':'Progresso salvo, inclusive o ponto exato desta fase.','x');
+  else modal({title:'Não consegui salvar',body:[h('p',{text:'O navegador recusou guardar o progresso. Isso acontece, por exemplo, em janelas anônimas ou com o armazenamento cheio.'}),h('p',{text:'Para não perder nada: Mapa → "Copiar meu código de progresso", e guarde o código num bloco de notas.'})],onclose:()=>{}});
+  $('cmd').focus();
+};
+function goMenu(){
+  const dirty=ED&&$('edText').value!==ED.orig,train=G.mode==='train'&&G.T&&G.T.R;
+  const leave=()=>{
+    if(PG){$('pager').hidden=true;PG=null}
+    if(ED){$('editor').hidden=true;ED=null}
+    if(train){G.mode='story';G.T=null;out.replaceChildren()}
+    persist();
+    $('game').hidden=true;$('title').hidden=false;
+    $('bCont').hidden=!load();titleTrain();startDemo();
+    setTimeout(()=>($('bCont').hidden?$('bStart'):$('bCont')).focus(),0);
+  };
+  const warn=[];
+  if(dirty)warn.push('O texto que você escreveu no nano ainda não foi gravado (Ctrl+O) e vai se perder.');
+  if(train)warn.push('O treino em andamento será encerrado sem contar para a sequência de hoje.');
+  if(!warn.length){leave();return}
+  modal({title:'Sair para o menu?',body:warn.map(t=>h('p',{text:t})).concat([h('p',{class:'s-dim',text:'O resto do seu progresso está salvo.'})]),btns:[{t:'Continuar jogando'},{t:'Sair mesmo assim',pri:true,fn:leave}],onclose:()=>{}});
+}
+$('bMenu').onclick=goMenu;
+$('bQuit').onclick=()=>{
+  persist();
+  try{window.close()}catch(e){}
+  /* o navegador só deixa o jogo fechar a própria janela em alguns casos (no aplicativo do Windows, deixa) */
+  setTimeout(()=>{if(!document.hidden)modal({title:'Pode fechar a janela',body:[h('p',{text:'Seu progresso está salvo. Aqui o navegador não deixa o jogo fechar a própria janela: feche no X, no canto de cima, ou aperte Alt+F4.'}),h('p',{class:'s-dim',text:'Em tela cheia, o X fica escondido: aperte F11 para sair da tela cheia, ou use Alt+F4.'})],onclose:()=>{}})},300);
+};
+function showHelp(){
+  const k=(key,txt)=>[h('kbd',{text:key}),h('span',{text:txt})];
+  modal({title:'Ajuda',body:[h('div',{class:'help'},[
+    h('p',{text:'Você joga digitando comandos no terminal, no meio da tela, e apertando Enter. A Rita diz o que fazer, e o quadro Objetivos, à esquerda, mostra em que passo você está.'}),
+    h('h3',{text:'Botões'}),
+    h('ul',{},[
+      h('li',{text:'Dica: ajuda em 3 níveis. A primeira é grátis; a última mostra o comando pronto.'}),
+      h('li',{text:'Mapa: todas as fases, para rejogar qualquer uma, e o código para levar seu progresso para outro computador.'}),
+      h('li',{text:'Glossário e Conquistas: as palavras novas e as medalhas que você ganhou.'}),
+      h('li',{text:'Configurações: tela cheia, tamanho do texto, alto contraste e menos animações.'}),
+      h('li',{text:'Salvar: o jogo já salva sozinho a cada comando, inclusive no meio de uma fase. O botão salva na hora e confirma.'}),
+      h('li',{text:'Sair: volta ao menu inicial. Em "Continuar de onde parei" você volta para o mesmo ponto.'})
+    ]),
+    h('h3',{text:'Teclado no terminal'}),
+    h('div',{class:'keys2'},[].concat(k('Enter','executa o comando'),k('Tab','completa nomes de comandos, pastas e arquivos'),k('↑  ↓','repetem comandos que você já digitou'),k('Ctrl+L','limpa a tela (igual ao comando clear)'),k('Esc','fecha a janela aberta, como esta'),k('F11','liga e desliga a tela cheia'))),
+    h('h3',{text:'Comandos do jogo'}),
+    h('div',{class:'keys2'},[].concat(k('ajuda','lista os comandos que você já pode usar'),k('dica','mesmo que o botão Dica'),k('objetivos','mostra o objetivo atual'),k('responder ...','responde as perguntas da investigação'),k('reiniciar','recomeça a fase do zero'),k('glossario','abre o glossário'))),
+    h('h3',{text:'Dentro do less e do nano'}),
+    h('div',{class:'keys2'},[].concat(k('less','espaço avança, b volta, /palavra busca, q sai'),k('nano','Ctrl+O grava, Ctrl+X sai'))),
+    h('p',{class:'s-dim',style:'font-size:13px;margin-top:16px',text:'Também dá para usar o jogo só pelo teclado: Tab passa de um botão para o outro e Enter aperta.'})
+  ])],onclose:()=>{}});
+}
+$('bHelp').onclick=showHelp;$('bHelpT').onclick=showHelp;
+
 /* ===== Configurações: tela cheia (fica salva fora do progresso, então "Apagar progresso" não mexe nela) ===== */
 const CFGKEY='terminal-detetive-cfg';
-let CFG=(()=>{try{return Object.assign({full:true},JSON.parse(localStorage.getItem(CFGKEY)||'{}'))}catch(e){return {full:true}}})();
+const CFGDEF={full:true,text:1,contrast:false,calm:false};
+let CFG=(()=>{try{return Object.assign({},CFGDEF,JSON.parse(localStorage.getItem(CFGKEY)||'{}'))}catch(e){return Object.assign({},CFGDEF)}})();
+/* tamanho do texto, contraste e animações valem na hora e ficam salvos */
+function applyCfg(){
+  const r=document.documentElement,z=[1,1.15,1.3].includes(CFG.text)?CFG.text:1;
+  r.style.zoom=z===1?'':String(z);r.style.setProperty('--z',String(z));
+  if(CFG.contrast)r.dataset.contrast='on';else delete r.dataset.contrast;
+  if(CFG.calm)r.dataset.calm='on';else delete r.dataset.calm;
+  try{if(PG)drawPager()}catch(e){}  /* na primeira chamada o less ainda não existe */
+}
+applyCfg();
+startDemo();
 function cfgSave(){try{localStorage.setItem(CFGKEY,JSON.stringify(CFG))}catch(e){}}
 const isFull=()=>!!document.fullscreenElement;
 let fsQuiet=false,fsTried=false,cfgPaint=null;
@@ -1864,17 +2004,24 @@ document.addEventListener('fullscreenchange',()=>{
   if(cfgPaint)cfgPaint();
 });
 function showCfg(){
-  const sw=h('button',{class:'btn sw'}),msg=h('p',{class:'s-dim',style:'font-size:13px;min-height:1.5em'});
+  const sw=h('button',{class:'btn sw'}),msg=h('p',{class:'s-dim',style:'font-size:13px;margin:0'});
   cfgPaint=()=>{const on=CFG.full;sw.textContent=on?'Ligada':'Desligada';sw.className='btn sw'+(on?' go':'');sw.setAttribute('aria-pressed',String(on))};
   sw.onclick=()=>{
     CFG.full=!CFG.full;cfgSave();cfgPaint();msg.textContent='';
     (CFG.full?enterFull():exitFull()).then(ok=>{if(CFG.full&&!ok)msg.textContent='Aqui a tela cheia não é permitida (por exemplo, com o jogo aberto dentro da página do Claude). No aplicativo do Windows ela funciona. A opção ficou salva.';cfgPaint()});
   };
   cfgPaint();
+  const toggle=(key,after)=>{const b=h('button',{class:'btn sw'});const paint=()=>{const on=!!CFG[key];b.textContent=on?'Ligado':'Desligado';b.className='btn sw'+(on?' go':'');b.setAttribute('aria-pressed',String(on))};b.onclick=()=>{CFG[key]=!CFG[key];cfgSave();applyCfg();paint();if(after)after()};paint();return b};
+  const sizes=[[1,'Normal'],[1.15,'Grande'],[1.3,'Muito grande']],seg=h('div',{class:'seg',role:'group','aria-label':'Tamanho do texto'});
+  const paintSeg=()=>seg.querySelectorAll('button').forEach(b=>{const on=+b.dataset.z===CFG.text;b.className='btn sm'+(on?' pri':'');b.setAttribute('aria-pressed',String(on))});
+  sizes.forEach(([z,t])=>{const b=h('button',{class:'btn sm','data-z':String(z),text:t});b.onclick=()=>{CFG.text=z;cfgSave();applyCfg();paintSeg()};seg.appendChild(b)});paintSeg();
   modal({title:'Configurações',body:[
     h('div',{class:'cfg-row'},[h('div',{},[h('b',{text:'Tela cheia'}),h('p',{class:'s-dim',text:'Esconde a barra da janela e o relógio do Windows: só o jogo na tela. Fica salvo para as próximas vezes. Atalho: F11. Para sair, segure Esc ou aperte F11.'})]),sw]),
     msg,
-    h('p',{class:'s-dim',style:'font-size:13px',text:'Desligada, o jogo abre numa janela que ocupa a tela toda, com a barra de título e a do Windows visíveis.'})
+    h('p',{class:'s-dim',style:'font-size:13px',text:'Desligada, o jogo abre numa janela que ocupa a tela toda, com a barra de título e a do Windows visíveis.'}),
+    h('div',{class:'cfg-row'},[h('div',{},[h('b',{text:'Tamanho do texto'}),h('p',{class:'s-dim',text:'Aumenta tudo: terminal, painéis e botões.'})]),seg]),
+    h('div',{class:'cfg-row'},[h('div',{},[h('b',{text:'Alto contraste'}),h('p',{class:'s-dim',text:'Deixa os textos cinzas e as bordas mais claros, para ler melhor.'})]),toggle('contrast')]),
+    h('div',{class:'cfg-row'},[h('div',{},[h('b',{text:'Menos animações'}),h('p',{class:'s-dim',text:'Desliga o texto digitando sozinho na tela inicial, o botão de dica piscando e os avisos deslizando.'})]),toggle('calm',startDemo)])
   ],onclose:()=>{cfgPaint=null}});
   const close=$('box').querySelector('.foot .btn');if(close)close.addEventListener('click',()=>{cfgPaint=null});
 }
@@ -2139,6 +2286,7 @@ function renderTrain(){
 }
 function renderPanels(){
   const s=G.s;
+  $('hXpBar').setAttribute('aria-valuenow',String(s.xp%250));$('hXpBar').setAttribute('aria-valuetext',(s.xp%250)+' de 250 XP para o nível '+(G.level()+1));
   $('tbar').hidden=!(G.mode==='train'&&G.T&&G.T.R);
   $('bTrain').hidden=!G.trainAvailable();
   $('bTrain').classList.toggle('todo',!s.train.days[TD.dayStr()]);
