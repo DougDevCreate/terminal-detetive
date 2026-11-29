@@ -184,6 +184,20 @@ textarea{width:100%;min-height:80px;background:var(--term);color:var(--ink);bord
 .keys2 kbd{justify-self:start;font-size:12px}
 #game{height:calc(100dvh / var(--z,1))}
 .box{max-height:calc(100dvh / var(--z,1) - 32px)}
+/* balões explicativos */
+.bal{margin:8px 0;padding:10px 14px 12px;border:1px solid var(--line2);border-left:3px solid var(--blue);border-radius:8px;background:#0D1520;white-space:normal}
+.bal-h{font:700 13px/1.4 Inter,system-ui,sans-serif;color:var(--blue);margin-bottom:8px}
+.bal-ex{white-space:pre-wrap;word-break:break-word;padding:6px 10px;background:var(--term);border-radius:6px;margin-bottom:10px;line-height:1.9}
+.bp{border-bottom:2px solid currentColor;padding-bottom:1px}
+.bp0{color:#FFD166}.bp1{color:#79C0FF}.bp2{color:#7EE787}.bp3{color:#D2A8FF}.bp4{color:#FFA657}.bp5{color:#FF9BCE}
+.bal-l{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 12px;font:13.5px/1.5 Inter,system-ui,sans-serif;color:var(--soft);align-items:baseline}
+.bal-l .bp{font:600 12.5px 'JetBrains Mono',monospace;justify-self:start;border:0;background:var(--panel2);padding:1px 7px;border-radius:4px;max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bal-f{margin:10px 0 0;font:12.5px/1.5 Inter,system-ui,sans-serif;color:var(--mute)}
+#out [title]{cursor:help}
+.bal-list{display:grid;gap:8px;margin-top:8px}
+.bal-it{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.bal-it.off{color:var(--dim)}
+@media (max-width:760px){.bal-l{grid-template-columns:minmax(0,1fr)}.bal-l .bp{max-width:100%}}
 :root[data-contrast=on]{--ink:#FFFFFF;--soft:#E6EDF3;--mute:#C9D1D9;--dim:#B1BAC4;--hid:#C9D1D9;--line:#4A5363;--line2:#8B949E}
 :root[data-calm=on] *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -505,6 +519,110 @@ function segFor(node,name){
   return {s:name};
 }
 
+/* ===== Balões: na primeira vez que uma saída aparece, explicam o que é cada parte dela ===== */
+const LOGRE=/^([A-Z][a-z]{2} {1,2}\d{1,2} \d\d:\d\d:\d\d) (\S+) ([\w.\-\/]+)(\[\d+\])?: (.*)$/;
+const TT={type:'Tipo: d = pasta, - = arquivo comum',perm:'Permissões em 3 grupos (dono, grupo, outros): r = ler, w = escrever, x = executar',owner:'Dono: o usuário a quem isto pertence',size:'Tamanho em bytes',date:'Quando aconteceu: mês, dia e hora',host:'Em qual computador',prog:'Qual programa escreveu esta linha',pid:'PID: o número do programa enquanto ele roda',msg:'A mensagem: o que aconteceu'};
+const segTxt=l=>(l||[]).map(x=>x.s).join('');
+function longLine(isd,size,nameSeg){
+  return [{s:isd?'d':'-',c:'s-dim',t:TT.type,k:'type'},{s:isd?'rwxr-xr-x':'rw-r--r--',c:'s-dim',t:TT.perm,k:'perm'},{s:'  '},{s:USER,c:'s-dim',t:TT.owner,k:'owner'},{s:'  '},{s:String(size).padStart(5),c:'s-dim',t:TT.size,k:'size'},{s:'  '},Object.assign({k:'name'},nameSeg)];
+}
+function logSegs(t){
+  const m=t.match(LOGRE);if(!m)return L(t);
+  const o=[{s:m[1],t:TT.date},{s:' '},{s:m[2],t:TT.host},{s:' '},{s:m[3],t:TT.prog}];
+  if(m[4])o.push({s:m[4],t:TT.pid});
+  o.push({s:': '},{s:m[5],t:TT.msg});return o;
+}
+const PROGD={sshd:'sshd é o serviço de acesso remoto (SSH), por onde passa toda entrada pela rede',CRON:'CRON é quem roda as tarefas agendadas (Capítulo 9)',sudo:'sudo registra quem executou algo como administrador (Capítulo 5)',kernel:'kernel é o núcleo do Linux',systemd:'systemd liga e desliga os serviços do sistema (Capítulo 7)',rsyslogd:'rsyslogd é o programa que grava os logs',dhclient:'dhclient pega o endereço de rede do computador (Capítulo 8)'};
+const ENR=[['No such file or directory','não existe arquivo ou pasta com esse nome'],['Permission denied','permissão negada'],['Is a directory','é uma pasta'],['Not a directory','não é uma pasta'],['File exists','já existe'],['Directory not empty','a pasta não está vazia'],['missing operand','faltou dizer em quê'],['missing file operand','faltou dizer em qual arquivo'],['too many arguments','coisas demais depois do comando'],['Device or resource busy','está em uso'],['invalid option','opção que não existe'],['unrecognized option','opção que não existe'],['are the same file','são o mesmo arquivo']];
+const ENA=[['cannot access','não consegui acessar'],['cannot remove','não consegui apagar'],['cannot stat','não consegui encontrar'],['cannot create directory','não consegui criar a pasta'],['cannot create regular file','não consegui criar o arquivo'],['cannot open','não consegui abrir'],['cannot touch','não consegui criar'],['failed to remove','não consegui apagar'],['cannot move','não consegui mover']];
+function grepParts(segs){
+  const p=[];let i=0;
+  if(segs[0]&&segs[0].c==='s-gf'){p.push({s:segs[0].s,d:'De qual arquivo é a linha. O grep mostra o nome quando procura em vários arquivos (vários nomes, curinga ou -r).'},{s:':'});i=2}
+  if(segs[i]&&segs[i].c==='s-ok'&&segs[i+1]&&segs[i+1].s===':'){p.push({s:segs[i].s,d:'O número da linha dentro do arquivo (opção -n). Serve para achar a linha depois, por exemplo no less.'},{s:':'});i+=2}
+  p.push({s:segTxt(segs.slice(i)),d:'A linha encontrada, inteira. No terminal, o trecho em vermelho é o que bateu com a sua busca.'});
+  return p;
+}
+const BAL={
+ 'ls-cores':{t:'as cores do ls',f:'As cores vêm do próprio Linux. Pasta em azul é o padrão na maioria dos sistemas.',
+  demo:[{s:'documentos',c:'s-dir'},{s:'  '},{s:'bem_vindo.txt'},{s:'  '},{s:'corvo.txt',c:'s-sus'}],
+  b:segs=>segs.map(x=>!x.s.trim()?{s:x.s}:x.c==='s-dir'?{s:x.s,d:'Azul: pasta. Dá para entrar nela com cd.'}:x.c==='s-hid'?{s:x.s,d:'Cinza: oculto (o nome começa com ponto).'}:x.c==='s-sus'?{s:x.s,d:'Vermelho: suspeito. Essa cor é só do jogo, para marcar pistas; no Linux real o vermelho costuma marcar arquivos compactados (.zip, .tar).'}:{s:x.s,d:'Branco: arquivo comum, com texto ou dados dentro.'})},
+ 'ls-a':{t:'ls -a',f:'Toda pasta tem os atalhos . e .., mesmo vazia. Eles só aparecem com -a porque também começam com ponto.',
+  demo:[{s:'.',c:'s-dir'},{s:'  '},{s:'..',c:'s-dir'},{s:'  '},{s:'.anotacoes_antigas',c:'s-hid'}],
+  b:segs=>segs.map(x=>x.s==='.'?{s:'.',d:'A própria pasta onde você está ("aqui mesmo").'}:x.s==='..'?{s:'..',d:'A pasta de cima. É por isso que cd .. sobe uma pasta.'}:x.c==='s-hid'?{s:x.s,d:'Nome começando com ponto = oculto. O ls comum esconde; com -a ele aparece, em cinza.'}:{s:x.s})},
+ 'ls-l':{t:'ls -l, coluna por coluna',hover:true,f:'A linha "total", no topo: no Linux real é o espaço ocupado no disco; aqui no jogo é quantos itens a pasta tem. O ls -l de verdade mostra ainda mais colunas (grupo e data da última mudança). Permissões em detalhe: Capítulo 5.',
+  demo:longLine(false,52,{s:'bem_vindo.txt'}),
+  b:segs=>{const g=k=>segs.find(x=>x.k===k),ty=g('type'),pm=g('perm'),isd=ty.s==='d';return [
+   {s:ty.s,d:isd?'d = é uma pasta (directory). Se fosse um arquivo comum, apareceria um hífen (-).':'- = é um arquivo comum. Se fosse uma pasta, apareceria um d.'},
+   {s:pm.s.slice(0,3),d:'O que o DONO pode fazer. r = ler, w = escrever (alterar), x = executar'+(isd?' (numa pasta, x = poder entrar nela)':'')+'. Um hífen no lugar da letra quer dizer "não pode".'},
+   {s:pm.s.slice(3,6),d:'O que o GRUPO do dono pode fazer, com as mesmas letras.'},
+   {s:pm.s.slice(6),d:'O que TODOS OS OUTROS usuários podem fazer.'},
+   {s:'  '},{s:g('owner').s,d:'O dono: o usuário a quem '+(isd?'a pasta pertence.':'o arquivo pertence.')},
+   {s:'  '+g('size').s.match(/^ */)[0]},{s:g('size').s.trim(),d:isd?'O tamanho em bytes. Pastas sempre mostram 4096: é o tamanho da "ficha" da pasta, não do que tem dentro.':'O tamanho em bytes. Em texto simples, 1 byte é mais ou menos 1 letra.'},
+   {s:'  '},{s:g('name').s,d:'O nome, com a mesma cor do ls comum.'}]}},
+ 'log':{t:'uma linha de log',hover:true,f:'Quase todo log do sistema segue este formato. Ler logs é boa parte do trabalho de quem defende servidores.',
+  demo:L('Nov 26 02:51:10 nimbus-01 sshd[4300]: Failed password for root from 203.0.113.42 port 52300 ssh2'),
+  b:segs=>{const m=segTxt(segs).match(LOGRE),msg=m[5];
+   const x=/Failed password/.test(msg)?' Failed password = senha errada.':/Accepted/.test(msg)?' Accepted = acesso aceito.':/session opened/.test(msg)?' session opened = alguém entrou.':/session closed/.test(msg)?' session closed = alguém saiu.':'';
+   const p=[{s:m[1],d:'Quando aconteceu: mês (abreviado em inglês: Nov = novembro), dia e hora:minuto:segundo.'},{s:' '},{s:m[2],d:'Em qual computador. Aqui é sempre o nosso servidor, o nimbus-01.'},{s:' '},{s:m[3],d:'Qual programa escreveu a linha'+(PROGD[m[3]]?': '+PROGD[m[3]]:'')+'.'}];
+   if(m[4])p.push({s:m[4],d:'Entre colchetes, o PID: o número de identificação do programa enquanto ele roda (Capítulo 6).'});
+   p.push({s:': '},{s:msg,d:'A mensagem: o que aconteceu, em inglês.'+x});return p}},
+ 'grep-arq':{t:'grep em vários arquivos',f:'Com um arquivo só, o grep não mostra o nome: não precisa.',
+  demo:[{s:'/srv/empresa/financeiro/2025/03/notas_fiscais_0318.txt',c:'s-gf'},{s:':',c:'s-dim'},{s:'Obs.: repassar 10% para a conta-ponte 98765-4 (corvo)'}],b:grepParts},
+ 'grep-n':{t:'grep -n',f:'Dá para juntar opções: grep -in faz as duas coisas (ignora maiúsculas e mostra o número).',
+  demo:[{s:'11',c:'s-ok'},{s:':',c:'s-dim'},{s:'dia 11 - testei as senhas do financeiro.'}],b:grepParts},
+ 'grep-c':{t:'grep -c',f:'Com -c o grep não mostra as linhas, só a conta.',
+  demo:L('5'),b:segs=>segs[0]&&segs[0].c==='s-gf'?[{s:segs[0].s,d:'O arquivo.'},{s:':'},{s:segTxt(segs.slice(2)),d:'Quantas linhas desse arquivo têm o padrão.'}]:[{s:segTxt(segs),d:'Quantas LINHAS têm o padrão (opção -c, de count). Ele conta linhas, não palavras: se a palavra aparece duas vezes na mesma linha, conta 1.'}]},
+ 'grep-l':{t:'grep -l',f:'Útil para descobrir ONDE algo aparece, antes de ler os arquivos.',
+  demo:[{s:'/srv/empresa/financeiro/2025/11/copia_03.bak',c:'s-gf'}],b:segs=>[{s:segTxt(segs),d:'Só o nome de cada arquivo que tem o padrão (opção -l, de list), sem as linhas.'}]},
+ 'find':{t:'um resultado do find',f:'Um resultado por linha, já com o caminho completo: dá para copiar e usar direto em outro comando (cat, cp...).',
+  demo:[{s:'/srv/empresa/financeiro/2025/11/copia_03.bak'}],demoX:'/srv',
+  b:(segs,st)=>{const t=segTxt(segs),pre=st&&t.startsWith(st)&&t!==st?st:'';return pre?[{s:pre,d:'Por onde a busca começou: a pasta que você escreveu logo depois do find.'},{s:t.slice(pre.length),d:'O resto do caminho até o que foi achado. Cada / é uma pasta a mais para dentro.'}]:[{s:t,d:'O caminho do que foi achado, a partir de onde a busca começou.'}]}},
+ 'head-multi':{t:'head e tail com vários arquivos',f:'Com um arquivo só, essa linha não aparece.',
+  demo:[{s:'==> /var/log/auth.log <==',c:'s-h'}],b:segs=>[{s:segTxt(segs),d:'Com mais de um arquivo, o head e o tail separam cada um assim: as linhas de baixo são do arquivo com esse nome.'}]},
+ 'erro':{t:'uma mensagem de erro',f:'A linha com ↳, embaixo do erro, é ajuda do jogo: no Linux real ela não aparece. Saber ler a mensagem original é o que vale lá fora.',
+  demo:L('bash: cd: documento: No such file or directory'),
+  b:segs=>{const t=segTxt(segs);
+   if(/: command not found$/.test(t)){const w=t.slice(0,-': command not found'.length);return [{s:w,d:'O que você digitou. O shell procurou um comando com esse nome e não achou.'},{s:': '},{s:'command not found',d:'"Comando não encontrado". Confira se escreveu certo, em minúsculas.'}]}
+   const pc=t.split(': ');if(pc.length<2||/\s/.test(pc[0]))return null;
+   const last=pc[pc.length-1],en=ENR.find(e=>last.includes(e[0]));
+   const p=[{s:pc[0],d:pc[0]==='bash'?'Quem reclamou: bash, o próprio shell (o programa que lê os seus comandos).':'Quem reclamou: o próprio comando '+pc[0]+'.'}];
+   pc.slice(1,-1).forEach((m,i,a)=>{p.push({s:': '});
+    if(a.length===2)p.push({s:m,d:i===0?'O comando que deu erro.':'O que você escreveu depois dele.'});
+    else{const ac=ENA.find(e=>m.startsWith(e[0]));p.push({s:m,d:'O que ele tentou fazer, e com o quê'+(ac?': "'+ac[1]+'".':'.')})}});
+   p.push({s:': '},{s:last,d:'O motivo, em inglês'+(en?': "'+en[1]+'".':'.')});return p}}
+};
+function buildBalloon(id,segs,x){
+  const B=BAL[id];if(!B)return null;let parts=null;
+  try{parts=B.b(segs,x)}catch(e){return null}
+  if(!parts||!parts.some(q=>q.d))return null;
+  return {id,t:B.t,parts,f:B.f,hover:!!B.hover};
+}
+const demoBalloon=id=>buildBalloon(id,BAL[id].demo,BAL[id].demoX);
+/* quais balões cabem nesta saída (o jogo mostra cada um só na primeira vez) */
+function findBalloons(cmd,r,args){
+  const out=[],ls=r.lines||[];
+  if(!r.ok){const l=ls[0];if(l&&l.length===1&&l[0].c==='s-err')out.push({id:'erro',segs:l});return out}
+  if(cmd==='ls'){
+    const lng=ls.find(l=>l.some(x=>x.k==='name'&&x.s!=='.'&&x.s!=='..'));
+    if(lng)out.push({id:'ls-l',segs:lng});
+    const names=[].concat(...ls.filter(l=>!l.some(x=>x.k))).filter(x=>x.s.trim()&&!['s-h','s-dim','s-err','s-note','s-exp'].includes(x.c)).concat(ls.map(l=>l.find(x=>x.k==='name')).filter(Boolean));
+    if(args.some(a=>a==='--all'||/^-[a-z]*a/.test(a))){const hid=names.find(x=>x.c==='s-hid');if(names.some(x=>x.s==='..')){const sg=[{s:'.',c:'s-dir'},{s:'  '},{s:'..',c:'s-dir'}];if(hid)sg.push({s:'  '},{s:hid.s,c:'s-hid'});out.push({id:'ls-a',segs:sg})}}
+    else if(!lng){const kinds={};names.forEach(x=>{const k=x.c||'f';if(!kinds[k])kinds[k]=x});const ks=Object.values(kinds);if(ks.length>=2){const sg=[];ks.forEach((x,i)=>{if(i)sg.push({s:'  '});sg.push({s:x.s,c:x.c})});out.push({id:'ls-cores',segs:sg})}}
+  }
+  if(cmd==='grep'&&r.grep){const o=r.grep.o;
+    if(o.l){const l=ls.find(l=>l[0]&&l[0].c==='s-gf');if(l)out.push({id:'grep-l',segs:l})}
+    else if(o.c){const l=ls.find(l=>l.length&&l[0].c!=='s-err');if(l)out.push({id:'grep-c',segs:l})}
+    else{const m=ls.find(l=>l[0]&&l[0].c==='s-gf');if(m)out.push({id:'grep-arq',segs:m});else if(o.n){const l=ls.find(l=>l[0]&&l[0].c==='s-ok');if(l)out.push({id:'grep-n',segs:l})}}
+  }
+  if(cmd==='find'&&r.found&&r.found.length){const l=ls.find(l=>l.length===1&&l[0].c!=='s-err');const st=args[0]&&!args[0].startsWith('-')?args[0]:'.';if(l)out.push({id:'find',segs:l,x:st})}
+  if(cmd==='head'||cmd==='tail'){const l=ls.find(l=>l[0]&&/^==> /.test(l[0].s));if(l)out.push({id:'head-multi',segs:l})}
+  /* linha de log: prefere uma que ensine algo (senha errada, acesso aceito, com PID) */
+  {let best=null,bs=-1;for(const l of ls){const m=segTxt(l).match(/([A-Z][a-z]{2} {1,2}\d{1,2} \d\d:\d\d:\d\d \S+ [\w.\-\/]+(\[\d+\])?: .*)$/);if(!m||!LOGRE.test(m[1]))continue;
+    const sc=/Failed password/.test(m[1])?3:/Accepted/.test(m[1])?2:m[2]?1:0;if(sc>bs){bs=sc;best=m[1]}if(sc===3)break}
+   if(best)out.push({id:'log',segs:L(best)})}
+  return out;
+}
+
 function runShell(w,toks,ctx){
   const cmd=toks[0], args=toks.slice(1), r={lines:[],ok:true,listed:[],notes:[]};
   const note=(k,t)=>r.notes.push({k,t});
@@ -533,7 +651,7 @@ function runShell(w,toks,ctx){
       });
       if(fl.length){
         r.files=fl.map(f=>f.path);
-        if(long)fl.forEach(f=>r.lines.push(L({s:'-rw-r--r--  recruta  '+String(f.n.x.length).padStart(5)+'  ',c:'s-dim'},{s:f.p,c:f.n.sus?'s-sus':''})));
+        if(long)fl.forEach(f=>r.lines.push(longLine(false,f.n.x.length,{s:f.p,c:f.n.sus?'s-sus':''})));
         else{const line=[];fl.forEach((f,j)=>{if(j)line.push({s:'  '});line.push({s:f.p,c:f.n.sus?'s-sus':''})});r.lines.push(line)}
         if(!(ctx&&ctx.globbed))note('lsfile','Por que só apareceu o nome? Você usou ls num arquivo ('+fl[0].p+'), não numa pasta. Nesse caso o ls só repete o nome, o que serve para confirmar que o arquivo existe. Para ver o que tem DENTRO de um arquivo, use o cat.');
       }
@@ -544,7 +662,7 @@ function runShell(w,toks,ctx){
         const names=listDir(n,all);
         if(long){
           r.lines.push(L({s:'total '+names.length,c:'s-dim'}));
-          names.forEach(nm=>{const c=n.c[nm];const isd=nm==='.'||nm==='..'||c.t==='d';r.lines.push(L({s:(isd?'drwxr-xr-x':'-rw-r--r--')+'  recruta  '+String(isd?4096:c.x.length).padStart(5)+'  ',c:'s-dim'},segFor(n,nm)))});
+          names.forEach(nm=>{const c=n.c[nm];const isd=nm==='.'||nm==='..'||c.t==='d';r.lines.push(longLine(isd,isd?4096:c.x.length,segFor(n,nm)))});
         }else if(names.length){
           const line=[];names.forEach((nm,j)=>{if(j)line.push({s:'  '});line.push(segFor(n,nm))});r.lines.push(line);
         }
@@ -606,7 +724,7 @@ function runShell(w,toks,ctx){
         const k=n===null?10:n;let out=lines;
         if(nm==='head')out=lines.slice(0,k);else if(nm==='tail')out=k===0?[]:lines.slice(-k);
         if(files.length>1&&ht)r.lines.push([{s:'==> '+p+' <==',c:'s-h'}]);
-        out.forEach(t=>r.lines.push(L(t)));
+        out.forEach(t=>r.lines.push(logSegs(t)));
         if(nm==='cat'&&lines.length>30)note('catlong','Esse arquivo tem '+lines.length+' linhas e passou voando pela tela: o começo sumiu lá em cima. Para ler arquivos grandes com calma, use o less.');
         if(ht&&n===null&&lines.length>10)note(nm+'default','Sem o -n, o '+nm+' mostra '+(nm==='head'?'as 10 primeiras':'as 10 últimas')+' linhas. Para escolher quantas: '+nm+' -n 3 '+p+'.');
         if(!lines.length)note('emptyfile','O arquivo '+p+' está vazio, por isso não apareceu nada.');
@@ -1345,6 +1463,9 @@ Game.prototype.input=function(line){
   this.s.notes=this.s.notes||{};
   (r.notes||[]).forEach(n=>{const k=this.s.notes[n.k]||0;if(k<3){this.s.notes[n.k]=k+1;res.lines.push([{s:'↳ '+n.t,c:'s-note'}])}});
   const ctx={cmd,args:toks.slice(1),raw:tq.slice(1).map(t=>t.v),ok:r.ok,cwd:this.w.cwd,listed:r.listed||[],from,read:r.read||[],n:r.n===undefined?null:r.n,grep:r.grep||null,found:r.found||null,findTests:r.findTests||null,files:r.files||null,made:r.made||null,removed:r.removed||null};
+  /* balões: explicam as partes de uma saída nova, só na primeira vez (no máximo 2 por comando) */
+  this.s.bal=this.s.bal||{};
+  {let nb=0;findBalloons(cmd,r,toks.slice(1)).forEach(b=>{if(this.s.bal[b.id]||nb>=2)return;const bb=buildBalloon(b.id,b.segs,b.x);if(!bb)return;this.s.bal[b.id]=1;nb++;ev.push({type:'balloon',b:bb})})}
   /* a Rita explica aspas e curingas no primeiro uso */
   if(r.ok&&globbed&&!this.s.sym.glob){this.s.sym.glob=1;ev.push({type:'mentor',text:'O * é um curinga: quer dizer "qualquer coisa". Quem trocou o '+meta.find(m=>m.g).raw+' pelos nomes dos arquivos foi o shell, ANTES de o '+cmd+' rodar: o comando nem vê o asterisco, recebe a lista pronta.'})}
   if(r.ok&&quoted&&!this.s.sym.q){this.s.sym.q=1;ev.push({type:'mentor',text:'As aspas juntam palavras num pedaço só ("Failed password" vira um único argumento) e protegem símbolos como o * para o shell não mexer neles. Elas não fazem parte do texto procurado.'})}
@@ -1743,7 +1864,7 @@ Game.prototype.resume=function(sn){
   this.p={d,oi:sn.oi,hl:sn.hl||0,cost:sn.cost||0,hintsUsed:sn.hintsUsed||0,cmds:0,stall:0,t0:Date.now(),hist:sn.hist||[],bonus:!!sn.bonus,failNoted:!!sn.failNoted,finished:false,w:this.w};
   return true;
 };
-return {CH_END,MAN,TTYPES,dayStr,Game,PHASES,CHAPTERS,CONCEPTS,CARDS,ACH,GLOSS,UNLOCK,LATER,HOME,prompt,disp,phaseIdx,freshSave,tokenize,norm};
+return {CH_END,MAN,TTYPES,BAL,buildBalloon,demoBalloon,findBalloons,dayStr,Game,PHASES,CHAPTERS,CONCEPTS,CARDS,ACH,GLOSS,UNLOCK,LATER,HOME,prompt,disp,phaseIdx,freshSave,tokenize,norm};
 })();
 if(typeof module!=='undefined')module.exports=TD;
 </script>
@@ -1865,7 +1986,18 @@ function showCard(key,then){
   const c=TD.CARDS[key];
   modal({kicker:c.kicker||'Comando novo',title:'',body:[h('div',{class:'big',text:c.t}),h('p',{},[h('b',{text:c.what+' '}),c.why]),h('h3',{text:'Como se escreve'}),h('div',{class:'ex',text:c.how}),h('h3',{text:'Exemplo'}),h('div',{class:'ex',text:c.ex})],btns:[{t:'Vou testar',pri:true,fn:then}]});
 }
-function showGloss(){modal({title:'Glossário',body:[h('dl',{class:'gl'},TD.GLOSS.flatMap(g=>[h('dt',{text:g[0]}),h('dd',{text:g[1]})]))],onclose:()=>{}})}
+function showGloss(tab){
+  const seen=G.s.bal||{},ids=Object.keys(TD.BAL),n=ids.filter(i=>seen[i]).length;
+  const tabs=h('div',{class:'seg',role:'tablist',style:'justify-content:flex-start;margin-bottom:8px'},[
+    h('button',{class:'btn sm'+(tab!=='bal'?' pri':''),role:'tab','aria-selected':String(tab!=='bal'),text:'Palavras',onclick:()=>showGloss('pal')}),
+    h('button',{class:'btn sm'+(tab==='bal'?' pri':''),role:'tab','aria-selected':String(tab==='bal'),text:'Balões ('+n+' de '+ids.length+')',onclick:()=>showGloss('bal')})]);
+  const body=tab==='bal'?h('div',{},[
+      h('p',{class:'s-dim',style:'font-size:14px',text:'Cada balão explica as partes de uma saída do terminal. Ele aparece sozinho na primeira vez que você vê aquela saída; os que você já viu ficam aqui.'}),
+      h('div',{class:'bal-list'},ids.map(id=>h('div',{class:'bal-it'+(seen[id]?'':' off')},[h('span',{text:seen[id]?TD.BAL[id].t:'???  (aparece quando você encontrar essa saída)'}),seen[id]?h('button',{class:'btn sm',text:'Ver',onclick:()=>showBalloon(id)}):null])))])
+    :h('dl',{class:'gl'},TD.GLOSS.flatMap(g=>[h('dt',{text:g[0]}),h('dd',{text:g[1]})]));
+  modal({title:'Glossário',body:[tabs,body],onclose:()=>{}});
+}
+function showBalloon(id){const b=TD.demoBalloon(id);modal({title:'Balão: '+b.t,body:[h('p',{class:'s-dim',style:'font-size:14px',text:'Um exemplo de como essa saída aparece no terminal:'}),balloonEl(b)],btns:[{t:'Voltar aos balões',fn:()=>showGloss('bal')},{t:'Fechar',pri:true}],onclose:()=>{}})}
 function showAch(){
   modal({title:'Conquistas',body:[h('div',{class:'achs'},TD.ACH.map(a=>h('div',{class:'ach'+(G.s.ach[a.id]?' on':'')},[h('span',{class:'star',text:'★'}),h('div',{},[h('b',{text:a.t}),h('div',{class:'s-dim',style:'font-size:13px',text:G.s.ach[a.id]?a.d:'???  (continue jogando para descobrir)'})])])))],onclose:()=>{}});
 }
@@ -1945,7 +2077,7 @@ function showHelp(){
     h('ul',{},[
       h('li',{text:'Dica: ajuda em 3 níveis. A primeira é grátis; a última mostra o comando pronto.'}),
       h('li',{text:'Mapa: todas as fases, para rejogar qualquer uma, e o código para levar seu progresso para outro computador.'}),
-      h('li',{text:'Glossário e Conquistas: as palavras novas e as medalhas que você ganhou.'}),
+      h('li',{text:'Glossário: as palavras novas e os balões que explicam cada parte das saídas do terminal. Conquistas: as medalhas que você ganhou.'}),
       h('li',{text:'Configurações: tela cheia, tamanho do texto, alto contraste e menos animações.'}),
       h('li',{text:'Salvar: o jogo já salva sozinho a cada comando, inclusive no meio de uma fase. O botão salva na hora e confirma.'}),
       h('li',{text:'Sair: volta ao menu inicial. Em "Continuar de onde parei" você volta para o mesmo ponto.'})
@@ -1963,7 +2095,7 @@ $('bHelp').onclick=showHelp;$('bHelpT').onclick=showHelp;
 
 /* ===== Configurações: tela cheia (fica salva fora do progresso, então "Apagar progresso" não mexe nela) ===== */
 const CFGKEY='terminal-detetive-cfg';
-const CFGDEF={full:true,text:1,contrast:false,calm:false};
+const CFGDEF={full:true,text:1,contrast:false,calm:false,bal:true};
 let CFG=(()=>{try{return Object.assign({},CFGDEF,JSON.parse(localStorage.getItem(CFGKEY)||'{}'))}catch(e){return Object.assign({},CFGDEF)}})();
 /* tamanho do texto, contraste e animações valem na hora e ficam salvos */
 function applyCfg(){
@@ -2020,6 +2152,7 @@ function showCfg(){
     msg,
     h('p',{class:'s-dim',style:'font-size:13px',text:'Desligada, o jogo abre numa janela que ocupa a tela toda, com a barra de título e a do Windows visíveis.'}),
     h('div',{class:'cfg-row'},[h('div',{},[h('b',{text:'Tamanho do texto'}),h('p',{class:'s-dim',text:'Aumenta tudo: terminal, painéis e botões.'})]),seg]),
+    h('div',{class:'cfg-row'},[h('div',{},[h('b',{text:'Balões explicativos'}),h('p',{class:'s-dim',text:'Na primeira vez que aparece uma saída nova (como o ls -l ou uma linha de log), um balão explica o que é cada parte. Os já vistos ficam no Glossário.'})]),toggle('bal')]),
     h('div',{class:'cfg-row'},[h('div',{},[h('b',{text:'Alto contraste'}),h('p',{class:'s-dim',text:'Deixa os textos cinzas e as bordas mais claros, para ler melhor.'})]),toggle('contrast')]),
     h('div',{class:'cfg-row'},[h('div',{},[h('b',{text:'Menos animações'}),h('p',{class:'s-dim',text:'Desliga o texto digitando sozinho na tela inicial, o botão de dica piscando e os avisos deslizando.'})]),toggle('calm',startDemo)])
   ],onclose:()=>{cfgPaint=null}});
@@ -2031,10 +2164,21 @@ $('bCfg').onclick=showCfg;$('bCfgT').onclick=showCfg;
 const out=$('out');
 function addLine(segs,cls){
   const d=h('div',{class:'l'+(cls?' '+cls:'')});
-  segs.forEach(s=>d.appendChild(h('span',{class:s.c||'',text:s.s})));
+  segs.forEach(s=>d.appendChild(h('span',s.t?{class:s.c||'',text:s.s,title:s.t}:{class:s.c||'',text:s.s})));
   out.appendChild(d);out.scrollTop=out.scrollHeight;
 }
 function brief(text){addLine([{s:'Missão › ',c:'s-warn'},{s:text,c:'s-mentor'}],'m')}
+/* balão: a linha com cada parte colorida e, embaixo, o que cada cor quer dizer */
+function balloonEl(b){
+  let k=0;const cls=b.parts.map(p=>p.d?'bp bp'+(k++%6):'');
+  return h('div',{class:'l bal',role:'note','aria-label':'Explicação: '+b.t},[
+    h('div',{class:'bal-h',text:'💬 Entendendo a saída: '+b.t}),
+    h('div',{class:'bal-ex mono'},b.parts.map((p,i)=>h('span',cls[i]?{class:cls[i],text:p.s}:{text:p.s}))),
+    h('div',{class:'bal-l'},b.parts.flatMap((p,i)=>p.d?[h('span',p.s.trim().length>22?{class:cls[i],text:p.s.trim(),title:p.s.trim()}:{class:cls[i],text:p.s.trim()||p.s}),h('span',{text:p.d})]:[])),
+    h('p',{class:'bal-f',text:b.f+' Para rever: Glossário → Balões.'+(b.hover?' E nas saídas deste tipo, passe o mouse sobre cada parte para lembrar o que ela é.':'')})
+  ]);
+}
+function addBalloon(b){out.appendChild(balloonEl(b));out.scrollTop=out.scrollHeight}
 function mentor(text){addLine([{s:'Rita › ',c:'s-ri'},{s:text,c:'s-mentor'}],'m')}
 function renderPrompt(){
   const p=$('prompt');p.replaceChildren();TD.prompt(G.w).forEach(s=>p.appendChild(h('span',{class:s.c||'',text:s.s})));
@@ -2157,6 +2301,7 @@ function handle(ev){
   let pd=null,xp=0,td=null;
   ev.forEach(e=>{
     if(e.type==='mentor')mentor(e.text);
+    else if(e.type==='balloon'){if(CFG.bal)addBalloon(e.b)}
     else if(e.type==='xp')xp+=e.n;
     else if(e.type==='ach'){toast('Conquista: '+e.a.t,'a');addLine([{s:'★ Conquista desbloqueada: '+e.a.t+' — '+e.a.d,c:'s-warn'}])}
     else if(e.type==='obj'){}
