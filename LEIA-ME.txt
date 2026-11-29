@@ -26,6 +26,8 @@ SEU PROGRESSO
 
 ATUALIZAR
   Dê dois cliques em "ATUALIZAR.bat" (precisa de internet).
+  Ele precisa estar na pasta do jogo, ao lado do INSTALAR.bat. Se receber
+  o ATUALIZAR em ZIP, extraia por cima desta pasta, não numa pasta nova.
   Ele baixa a versão mais nova do jogo no GitHub e troca só o arquivo
   app\terminal-detetive.html. O progresso continua salvo.
   A versão anterior fica guardada em app\terminal-detetive.anterior.html.

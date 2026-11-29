@@ -12,6 +12,19 @@ $url      = 'https://raw.githubusercontent.com/DougDevCreate/terminal-detetive/m
 # Windows mais antigos não usam TLS 1.2 por padrão, e o GitHub exige.
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
+# Confere se este atualizador está DENTRO da pasta do jogo (ao lado do INSTALAR.bat).
+# Se o ZIP foi extraído numa pasta separada, ele baixaria o jogo no lugar errado.
+$raiz = Split-Path -Parent $app
+if (-not (Test-Path (Join-Path $raiz 'INSTALAR.bat')) -or -not (Test-Path $html)) {
+  Write-Host 'Este ATUALIZAR.bat está fora da pasta do jogo, então não vou baixar nada.'
+  Write-Host ''
+  Write-Host 'Ele precisa ficar na mesma pasta do INSTALAR.bat (a pasta "Terminal Detetive"'
+  Write-Host 'que tem as pastas app e dados). Copie para lá o ATUALIZAR.bat e o arquivo'
+  Write-Host 'app\atualizar.ps1 (para dentro da pasta app de lá) e rode de novo.'
+  Write-Host "Pasta onde ele está agora: $raiz"
+  exit 1
+}
+
 Write-Host 'Procurando a versão mais nova do Terminal Detetive...'
 try {
   Invoke-WebRequest -Uri $url -OutFile $novo -UseBasicParsing -Headers @{ 'Cache-Control' = 'no-cache' }
